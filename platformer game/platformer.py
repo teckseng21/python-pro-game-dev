@@ -66,3 +66,70 @@ def draw_background(camera_y):
 
     for gy in range(0, HEIGHT,60):
         pygame.draw.line(screen,(20,25,75),(0,gy),(WIDTH,gy),1)
+
+class Platform:
+    def __init__(self,x,y,moving=False):
+        self.x=float(x)
+        self.y=float(y)
+        self.width=PLATFORM_WIDTH
+        self.height=PLATFORM_HEIGHT
+        self.moving=moving
+        self.direction=random.choice([-1,1])
+        self.speed=random.uniform(0.8,1.5)if moving else 0
+        self.visited=False
+    def update(self):
+        old_x=self.x
+        if self.moving:
+            self.x+=self.direction*self.speed
+            if self.x<0:
+                self.x=0
+                self.direction=1
+            elif self.x+self.width>WIDTH:
+                self.x=WIDTH-self.width
+                self.direction=-1
+        return self.x-old_x
+    def draw(self,camera_y):
+        sx=int(self.x)
+        sy=int(self.y+camera_y)
+        if -30<sy<HEIGHT+30:
+            color=PINK if self.moving else CYAN
+            pygame.draw.rect(
+                screen,
+                DARK_PURPLE,
+                (sx-4,sy-4,self.width+8,self.height+8),
+                border_radius=5,
+            )
+            pygame.draw.rect(
+                screen,color,(sx,sy,self.width,self.height),border_radius=4
+            )
+            pygame.draw.rect(screen,WHITE,(sx+8,sy+2,self.width-16,3))
+class Gem:
+    def __init__(self,x,y):
+        self.x=float(x)
+        self.y=float(y)
+        self.size=10
+        self_collected=False
+        self.phase=random.randint(0,20)
+
+    def update(self):
+        self.phase+=1
+
+    def draw(self,camera_y):
+        if self.collected:
+            return
+
+        sx=int(self.x)
+        sy= int(self.y+ camera_y)
+        pulse=self.phrase %4
+
+        if -30<sy<HEIGHT+30:
+            pygame.draw.polygon(
+                screen,
+                PURPLE,
+                [
+                    (sx,sy-self.size-5),
+                    (sx+self.size+5,sy),
+                    (sx,sy+self.size+5),
+                    (sx-self.size-5,sy),
+                ],
+            )
